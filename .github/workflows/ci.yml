@@ -79,3 +79,36 @@ jobs:
             echo "| Digest | \`$DIGEST\` |"
             echo "| Model | \`$(cat health.json)\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  gitops:
+    name: update deploy manifest
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Bump image tag in deploy/deployment.yaml
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::7}"
+          python3 -c '
+          from pathlib import Path
+          import re, sys
+          p = Path("deploy/deployment.yaml")
+          text = p.read_text()
+          new_text, count = re.subn(r"(image:\s*)\S+", rf"\g<1>{sys.argv[1]}", text, count=1)
+          assert count == 1, "Failed to find image field in deploy/deployment.yaml"
+          p.write_text(new_text)
+          ' "$IMAGE"
+      - name: Commit and push GitOps update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet deploy/deployment.yaml && { echo "No image change"; exit 0; }
+          git add deploy/deployment.yaml
+          git commit -m "chore(gitops): deploy ${GITHUB_SHA::7} [skip ci]"
+          git pull --rebase origin main
+          git push origin main

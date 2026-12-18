@@ -1,0 +1,39 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: churn-api-slo
+  namespace: monitoring
+  labels:
+    app: churn-api
+spec:
+  groups:
+    - name: churn-api.slo
+      interval: 15s
+      rules:
+        - record: churn_api:predict_good_latency_ratio:rate5m
+          expr: |
+            sum(rate(http_request_duration_seconds_bucket{path="/predict", le="0.2"}[5m]))
+            /
+            clamp_min(sum(rate(http_request_duration_seconds_count{path="/predict"}[5m])), 1e-9)
+
+        - record: churn_api:predict_p95_latency_seconds:rate2m
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{path="/predict"}[2m]))
+            )
+
+        - alert: ChurnApiSLOLatencyBreach
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{path="/predict"}[2m]))
+            ) > 0.2
+          for: 1m
+          labels:
+            severity: warning
+            service: churn-api
+            slo: predict-latency-p95-200ms
+          annotations:
+            summary: "Churn API p95 latency exceeds 200 ms SLO"
+            description: "POST /predict p95 latency is {{ $value | humanizeDuration }} (SLO target <= 200ms) for at least 1 minute."

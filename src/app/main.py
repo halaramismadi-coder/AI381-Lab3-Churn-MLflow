@@ -52,12 +52,16 @@ class Customer(BaseModel):
 @app.middleware("http")
 async def observe(request: Request, call_next):
     start = time.perf_counter()
-    response = await call_next(request)
-    path = request.url.path
-    if path != "/metrics":
-        LATENCY.labels(path).observe(time.perf_counter() - start)
-        REQUESTS.labels(path, str(response.status_code)).inc()
-    return response
+    status_code = "500"
+    try:
+        response = await call_next(request)
+        status_code = str(response.status_code)
+        return response
+    finally:
+        path = request.url.path
+        if path != "/metrics":
+            LATENCY.labels(path).observe(time.perf_counter() - start)
+            REQUESTS.labels(path, status_code).inc()
 
 
 @app.get("/health")

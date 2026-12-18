@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: churn-api
+  namespace: monitoring
+  labels:
+    app: churn-api
+spec:
+  namespaceSelector:
+    matchNames:
+      - churn-ml
+  selector:
+    matchLabels:
+      app: churn-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 5s

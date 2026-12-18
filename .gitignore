@@ -1,4 +1,5 @@
 .venv/
+.venv-drift/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -19,6 +20,7 @@ infra/backend.hcl
 infra/terraform.tfvars
 infra/tfplan
 .venv/
+.venv-drift/
 __pycache__/
 .pytest_cache/
 *.pyc
