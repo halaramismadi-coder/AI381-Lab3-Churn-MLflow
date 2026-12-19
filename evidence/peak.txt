@@ -1,0 +1,14 @@
+2026-12-19T16:36:03+03:00
+NAME                                            REFERENCE              TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 173%/50%   1         5         5          97m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-6b822   1/1     Running   1 (95s ago)   2m46s
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (17m ago)   22m
+pod/churn-api-5996b5595c-q5q5x   1/1     Running   0             99s
+pod/churn-api-5996b5595c-qnnfl   1/1     Running   0             2m46s
+pod/churn-api-5996b5595c-vzgj8   1/1     Running   0             2m30s
+  Normal   SuccessfulRescale             6m50s                 horizontal-pod-autoscaler  New size: 1; reason: All metrics below target
+  Normal   SuccessfulRescale             2m49s (x2 over 22m)   horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             2m33s (x2 over 21m)   horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             103s                  horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target

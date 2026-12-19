@@ -1,6 +1,6 @@
 # AI381 Lab 5 Runbook (WSL2 Ubuntu + Minikube)
 
-Follow this end-to-end guide in **WSL2 Ubuntu** inside the repository folder (`/mnt/c/Users/rami_ji84gji/MLOPS ASSi 5`).
+Follow this end-to-end guide in **WSL2 Ubuntu** from the repository root.
 
 ---
 
@@ -85,31 +85,18 @@ curl -s http://localhost:8080/metrics | head -n 30
 
 ---
 
-## 4. Prometheus, Grafana & SLO Alert (Tasks 5–6 / Checkpoints 3 & 4)
+## 4. Standalone Prometheus and Grafana (Tasks 5–6)
+
+The existing Helm releases in monitoring are prometheus and grafana. The Operator manifests and kube-prometheus-stack values are for a different installation. Keep each forward running in a separate terminal along with the Envoy forward from section 2.
 
 ```bash
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm repo update
-helm install monitoring prometheus-community/kube-prometheus-stack \
-  --namespace monitoring --create-namespace \
-  -f observability/kube-prometheus-values.yaml
-
-kubectl apply -f observability/servicemonitor.yaml
-kubectl apply -f observability/prometheus-rules.yaml
+kubectl port-forward -n monitoring svc/grafana 3000:80
+kubectl port-forward -n monitoring svc/prometheus-server 9090:80
 ```
 
-Open Grafana & Prometheus in separate terminals:
-```bash
-# Grafana (user: admin, default password from secret below)
-kubectl get secret -n monitoring monitoring-grafana -o jsonpath="{.data.admin-password}" | base64 -d; echo
-kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+From the repository root, run `python3 observability/configure.py` with PyYAML installed. It reads the Grafana admin secret internally, sets up a Prometheus source and imports the four panels. It merges pod discovery and the SLO group into the server ConfigMap. Reapply after a Helm upgrade or loss of ephemeral Grafana data. Allow a minute for reload and two scrapes for rates.
 
-# Prometheus UI (to view Targets + Alerts)
-kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
-```
-In Grafana (`http://localhost:3000`), go to **Dashboards → New → Import** and upload `observability/grafana-dashboard.json`.
-
----
+Check [targets](http://localhost:9090/targets) for churn-api, [alerts](http://localhost:9090/alerts) for ChurnApiSLOLatencyBreach and the [dashboard](http://localhost:3000/d/ai381-churn-api-lab5). Use the test time range for historical results.
 
 ## 5. Load Test & HPA Scaling (Task 6 / Checkpoints 3 & 4)
 
@@ -130,6 +117,14 @@ Show the 4-panel Grafana dashboard (RPS, p95 latency, error rate, prediction dis
 ```bash
 python3 -m venv .venv-drift && source .venv-drift/bin/activate
 pip install -r drift/requirements.txt
-python drift/drift_report.py --api-url http://localhost:8080 --n-samples 300
+python -m drift.drift_report --api-url http://localhost:8080 --n-samples 300
 ```
 Open `drift/drift_report.html` in your browser and inspect `COST.md` alongside it.
+
+### Local resource notes
+
+On this WSL host, /tmp is RAM-backed. Put the drift virtual environment on the Linux disk under $HOME and finish generating the report before stressing the cluster. Grafana needed extra startup time after memory pressure. The following patch records the settings applied to the standalone deployment for recovery after a Helm upgrade.
+
+```bash
+kubectl patch deployment grafana -n monitoring --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"grafana","resources":{"limits":{"cpu":"600m","memory":"384Mi"}},"startupProbe":{"httpGet":{"port":"grafana","path":"/api/health"},"periodSeconds":10,"failureThreshold":36,"timeoutSeconds":5}}]}}}}'
+```

@@ -1,0 +1,2 @@
+{'folderUid': '', 'id': 1, 'slug': 'ai381-churn-api-observability', 'status': 'success', 'uid': 'ai381-churn-api-lab5', 'url': '/d/ai381-churn-api-lab5/ai381-churn-api-observability', 'version': 1}
+{'details': {'application': 'Prometheus', 'features': {'rulerApiEnabled': False}}, 'message': 'Successfully queried the Prometheus API.', 'status': 'OK'}

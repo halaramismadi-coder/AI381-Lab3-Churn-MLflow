@@ -2,13 +2,14 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 
 const BASE_URL = __ENV.BASE_URL || "http://localhost:8080";
+const PEAK = Number(__ENV.PEAK_VUS || 60);
 const INCLUDE_ERRORS = __ENV.INCLUDE_ERRORS === "true";
 
 export const options = {
   stages: [
-    { duration: "15s", target: 15 },
-    { duration: "45s", target: 40 },
-    { duration: "45s", target: 60 },
+    { duration: "15s", target: Math.ceil(PEAK / 4) },
+    { duration: "45s", target: Math.ceil(PEAK * 2 / 3) },
+    { duration: "45s", target: PEAK },
     { duration: "15s", target: 0 },
   ],
   thresholds: {
@@ -61,7 +62,7 @@ export default function () {
   if (!sendInvalid) {
     check(res, {
       "status is 200": (r) => r.status === 200,
-      "has churn_probability": (r) => r.json("churn_probability") !== undefined,
+      "has churn_probability": (r) => r.status === 200 && typeof r.json("churn_probability") === "number",
     });
   }
 

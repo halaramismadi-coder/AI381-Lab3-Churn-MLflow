@@ -1,0 +1,84 @@
+2026-12-19T16:29:41+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 4%/50%   1         5         1          91m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (10m ago)   15m
+2026-12-19T16:29:52+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 4%/50%   1         5         1          91m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (10m ago)   15m
+2026-12-19T16:30:02+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 4%/50%   1         5         1          91m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (10m ago)   16m
+2026-12-19T16:30:12+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 4%/50%   1         5         1          91m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (11m ago)   16m
+2026-12-19T16:30:23+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 4%/50%   1         5         1          91m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (11m ago)   16m
+2026-12-19T16:30:34+03:00
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 21%/50%   1         5         1          92m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (11m ago)   16m
+2026-12-19T16:30:44+03:00
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 21%/50%   1         5         1          92m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (11m ago)   16m
+2026-12-19T16:30:55+03:00
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 21%/50%   1         5         1          92m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (11m ago)   16m
+2026-12-19T16:31:06+03:00
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 21%/50%   1         5         1          92m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (11m ago)   17m
+2026-12-19T16:31:16+03:00
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 21%/50%   1         5         1          92m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (12m ago)   17m
+2026-12-19T16:31:26+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 5%/50%   1         5         1          93m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (12m ago)   17m
+2026-12-19T16:31:37+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 5%/50%   1         5         1          93m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (12m ago)   17m
+2026-12-19T16:31:47+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 5%/50%   1         5         1          93m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (12m ago)   17m
+2026-12-19T16:31:58+03:00
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/churn-api   Deployment/churn-api   cpu: 5%/50%   1         5         1          93m
+
+NAME                             READY   STATUS    RESTARTS      AGE
+pod/churn-api-5996b5595c-n8xbg   1/1     Running   3 (12m ago)   18m

@@ -47,3 +47,9 @@ def test_metrics_endpoint_exposes_prometheus_metrics(client, customer):
     text = client.get("/metrics").text
     assert "http_requests_total" in text
     assert "churn_prediction_probability_bucket" in text
+    assert any(
+        line.startswith("http_request_duration_seconds_bucket{")
+        and 'le="0.2"' in line
+        and 'path="/predict"' in line
+        for line in text.splitlines()
+    )

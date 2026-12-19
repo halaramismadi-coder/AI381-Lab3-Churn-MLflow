@@ -12,9 +12,7 @@ spec:
       rules:
         - record: churn_api:predict_good_latency_ratio:rate5m
           expr: |
-            sum(rate(http_request_duration_seconds_bucket{path="/predict", le="0.2"}[5m]))
-            /
-            clamp_min(sum(rate(http_request_duration_seconds_count{path="/predict"}[5m])), 1e-9)
+            histogram_fraction(0, 0.2, sum by (le) (rate(http_request_duration_seconds_bucket{path="/predict"}[5m])))
 
         - record: churn_api:predict_p95_latency_seconds:rate2m
           expr: |

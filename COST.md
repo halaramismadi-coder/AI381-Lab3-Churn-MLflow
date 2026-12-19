@@ -1,60 +1,19 @@
-# Azure Kubernetes Service (AKS) Monthly Cost Estimate
+# AI381 Lab 5 • AKS monthly estimate
 
-This document estimates the monthly cost of running the **AI381 Churn API** deployment (plus Gateway API, Argo CD, and Prometheus/Grafana observability) on **Azure Kubernetes Service (AKS)** in East US (pay-as-you-go Linux pricing, 730 hours/month).
+Assume East US, Linux, USD pay-as-you-go, 730 hours. These are planning assumptions with rounded disk and network allowances. Check the [Azure calculator](https://azure.microsoft.com/en-us/pricing/calculator/) and [VM retail rates](https://prices.azure.com/api/retail/prices?$filter=armSkuName%20eq%20%27Standard_D4s_v5%27%20and%20armRegionName%20eq%20%27eastus%27) before provisioning.
 
----
+Use a shared Linux system pool of Standard_D4s_v5 nodes (4 vCPU, 16 GiB each). [AKS system pool requirements](https://learn.microsoft.com/azure/aks/use-system-pools) exclude B-series and call for at least two nodes with at least four vCPUs each. The lab uses two. The larger scenario adds a third for maintenance headroom.
 
-## 1. Workload Footprint (from `deploy/` and `observability/`)
+| Monthly item | Lab | Larger cluster |
+|---|---:|---:|
+| [AKS management](https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/) Free or Standard at $0.10/h | 0.00 | 73.00 |
+| Nodes at $0.192 × 730 each | 280.32 | 420.48 |
+| 128 GiB Standard SSD OS disks at $9.60 each | 19.20 | 28.80 |
+| Prometheus Standard SSD, 32 or 64 GiB | 2.40 | 4.80 |
+| Standard load balancer, public IP and traffic allowance for 50 or 100 GB | 26.00 | 30.00 |
+| Public GHCR or private ACR Basic | 0.00 | 5.00 |
+| **Total USD/month** | **327.92** | **562.08** |
 
-| Component | Namespace | CPU Request / Limit | Memory Request / Limit | Replicas |
-|---|---|---|---|---|
-| `churn-api` | `churn-ml` | `100m` / `500m` | `256Mi` / `512Mi` | `1` min – `5` max (HPA) |
-| Envoy Gateway (`eg` proxy + controller) | `envoy-gateway-system` | `~200m` | `~384Mi` | `1–2` |
-| Argo CD | `argocd` | `~450m` | `~1.0Gi` | `1` per component |
-| Prometheus + Grafana + Alertmanager | `monitoring` | `~175m` req | `~448Mi` req | `1` each |
-| Kubernetes system pods (`kube-system`) | `kube-system` | `~300m` | `~500Mi` | per node |
+Each API pod requests 100m CPU and 256 MiB with limits of 500m and 512 MiB. Scaling from one to five raises requests by 400m and 1 GiB. Five pods can consume up to 2.5 vCPUs and 2.5 GiB. Reserve capacity for Kubernetes, Envoy, Argo CD, Prometheus and Grafana when checking allocatable resources. The standalone monitoring server and Grafana request 75m and 224 MiB combined, excluding sidecars and Pushgateway.
 
-**Total baseline resource requests:** ~`1.2 vCPU`, ~`2.6 GiB RAM` (rising to ~`1.6 vCPU`, ~`3.6 GiB RAM` at HPA peak of 5 `churn-api` replicas).
-
----
-
-## 2. Monthly Cost Breakdown (AKS)
-
-### Option A: Single-Node Dev / Lab Cluster (Comparable to Minikube)
-
-| Azure Resource | Specification | Est. Monthly Cost (USD) |
-|---|---|---|
-| **AKS Control Plane** | Free tier (no SLA) | `$0.00` |
-| **Worker Node Pool** | 1 × `Standard_B2ms` (2 vCPU, 8 GiB RAM) | `~$60.74` |
-| **Managed OS Disk** | 1 × 128 GiB Standard SSD (`E10`) | `~$9.60` |
-| **Prometheus Storage (PVC)** | 1 × 32 GiB Standard SSD (`E4`) | `~$2.40` |
-| **Azure Standard Load Balancer** | 1 public IP + 1 LB rule (Envoy Gateway) + ~50 GB egress | `~$26.00` |
-| **Container Registry** | GHCR (public image) = `$0.00` (or ACR Basic = `$5.00`) | `$0.00` |
-| **Total (Dev / Lab)** | | **`~$98.74 / month`** |
-
-### Option B: Production-Ready HA Cluster (Multi-Node + Uptime SLA)
-
-| Azure Resource | Specification | Est. Monthly Cost (USD) |
-|---|---|---|
-| **AKS Control Plane** | Standard tier with Uptime SLA (`$0.10/hr × 730h`) | `$73.00` |
-| **Worker Node Pool** | 2 × `Standard_D2s_v5` (2 vCPU, 8 GiB RAM each) | `~$140.16` |
-| **Managed OS Disks** | 2 × 128 GiB Standard SSD (`E10`) | `~$19.20` |
-| **Prometheus Storage (PVC)** | 1 × 64 GiB Standard SSD (`E6`) | `~$4.80` |
-| **Azure Standard Load Balancer** | Public IP + LB rules + ~100 GB outbound data | `~$30.00` |
-| **Azure Container Registry (ACR)** | Basic tier (private images, 10 GiB) | `$5.00` |
-| **Total (Production HA)** | | **`~$272.16 / month`** |
-
----
-
-## 3. Scaling & Cost Drivers
-
-1. **HPA Scale-Out (`1` → `5` replicas):** Moving from 1 to 5 `churn-api` replicas adds `400m` CPU / `1 GiB` RAM in requests. On Option A (`Standard_B2ms`, 8 GiB) or Option B (2 × `D2s_v5`, 16 GiB total), all 5 pods fit inside existing node headroom — **marginal compute cost is `$0` until cluster autoscaler adds a new node** (`+$61–$70/mo` per extra node).
-2. **Fixed Platform Overhead:** The AKS Standard SLA (`$73/mo`) and Load Balancer (`~$26–$30/mo`) dominate small clusters, representing over **35–50%** of total cost before any ML workload runs.
-3. **Observability Footprint:** Running Prometheus + Grafana + Argo CD inside the cluster consumes roughly half of the baseline memory; managed services (Azure Monitor / Managed Grafana) shift this from node RAM to per-metric/per-user billing.
-
-## 4. Cost Optimization Levers
-
-- **Use AKS Free Tier for non-production (`-$73/mo`):** Only enable Standard SLA in production.
-- **Right-size or Spot User Node Pools:** Isolate `churn-api` onto an Azure Spot node pool (`~60–80%` compute discount) while keeping `argocd` and `monitoring` on a small on-demand system pool.
-- **Cluster Autoscaler + Scale-to-Zero Schedules:** Stop dev/staging AKS clusters overnight/weekends (`az aks stop`), cutting compute by `~65%`.
-- **1-Year / 3-Year Reserved Instances:** Saves `~35–55%` on baseline `D2s_v5` compute if the cluster runs 24/7.
+HPA changes pod count. With spare capacity, extra replicas add $0 in VM charges. Each additional full-month node with disk costs $149.76. Stopping the lab outside 220 active hours would save about $195.84 in node compute alone. Disks and reserved IPs can still incur charges. Excludes tax, backups, managed monitoring and traffic beyond the allowance. The larger budget alone does not guarantee application availability with a one-replica minimum.
