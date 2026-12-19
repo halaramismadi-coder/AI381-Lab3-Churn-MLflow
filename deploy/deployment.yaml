@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: churn-api
-          image: ghcr.io/halaramismadi-coder/ai381-lab3-churn-mlflow:afd440e
+          image: ghcr.io/halaramismadi-coder/ai381-lab3-churn-mlflow:28ab9d7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
