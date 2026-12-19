@@ -23,3 +23,7 @@ After stress, CPU dropped to 7% but Metrics Server became unavailable under WSL 
 ## Recovery check
 
 With one ready replica, a [30-second single-user check](recovery.txt) passed both original thresholds across 423 requests, with zero failures and 34.64 ms client p95. Grafana returned all four panels after recovery. The two-minute Prometheus window still showed a pending alert at the subsequent check. This short check measures light traffic only.
+
+## Final discovery check
+
+The original snapshots predate the discovery fix. The chart also scraped annotated API pods through its generic kubernetes-pods job. This could inflate aggregate request rates and bucket counts. Use k6 and Envoy for the recorded request totals. The standalone configuration now excludes only churn-api pods in churn-ml from the generic job, retaining the dedicated 15-second scrape.

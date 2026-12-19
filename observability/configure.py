@@ -19,6 +19,17 @@ def prometheus():
     config = yaml.safe_load(cm["data"]["prometheus.yml"])
     jobs = config["scrape_configs"]
     jobs[:] = [j for j in jobs if j["job_name"] != "churn-api"]
+    # The chart also discovers annotated pods. Keep one scrape per API replica.
+    exclude_api = {
+        "source_labels": ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_app"],
+        "regex": "churn-ml;churn-api",
+        "action": "drop",
+    }
+    for job in jobs:
+        if job["job_name"] == "kubernetes-pods":
+            filters = job.setdefault("relabel_configs", [])
+            if exclude_api not in filters:
+                filters.insert(0, exclude_api)
     jobs.append(yaml.safe_load("""
 job_name: churn-api
 scrape_interval: 15s
