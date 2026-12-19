@@ -1,0 +1,101 @@
+{
+  "timestamp": "2026-12-19T13:52:42.493227+00:00",
+  "health": {
+    "status": "ok",
+    "model_version": "28ab9d7",
+    "data_file": "data/churn_v1.csv",
+    "data_sha256": "76a6447e764b",
+    "auc": 0.798,
+    "f1": 0.495,
+    "trained_at": "2026-12-19T13:46:51+00:00"
+  },
+  "predict": {
+    "churn_probability": 0.827,
+    "model_version": "28ab9d7"
+  },
+  "argo": [
+    "f1e2c147f0e9a51c188828604e217bf95af3bccb",
+    "Synced",
+    "Healthy"
+  ],
+  "image": "ghcr.io/halaramismadi-coder/ai381-lab3-churn-mlflow:28ab9d7",
+  "replicas": 1,
+  "metricsServer": 1,
+  "cpu": [
+    {
+      "resource": {
+        "current": {
+          "averageUtilization": 21,
+          "averageValue": "21m"
+        },
+        "name": "cpu"
+      },
+      "type": "Resource"
+    }
+  ],
+  "gateway": "Programmed",
+  "grafana": "OK",
+  "workflows": {
+    "train-and-gate": [
+      "https://github.com/halaramismadi-coder/AI381-Lab3-Churn-MLflow/actions/runs/50494725612",
+      "success"
+    ],
+    "ci": [
+      "https://github.com/halaramismadi-coder/AI381-Lab3-Churn-MLflow/actions/runs/50494725620",
+      "success"
+    ]
+  },
+  "targets": [
+    [
+      "churn-api",
+      "up"
+    ]
+  ],
+  "bucket": [
+    {
+      "metric": {},
+      "value": [
+        1797688393.468,
+        "5"
+      ]
+    }
+  ],
+  "panels": {
+    "Requests per Second (RPS)": 2,
+    "p95 Latency (SLO <= 0.2s)": 1,
+    "Error Rate": 1,
+    "Prediction Distribution (Churn Probability)": 11
+  },
+  "rules": [
+    [
+      "churn_api:predict_good_latency_ratio:rate5m",
+      "ok",
+      null
+    ],
+    [
+      "churn_api:predict_p95_latency_seconds:rate2m",
+      "ok",
+      null
+    ],
+    [
+      "ChurnApiSLOLatencyBreach",
+      "ok",
+      "pending"
+    ]
+  ],
+  "followUp": {
+    "successfulPredictions": 40,
+    "alerts": [],
+    "p95Seconds": [
+      {
+        "metric": {
+          "__name__": "churn_api:predict_p95_latency_seconds:rate2m"
+        },
+        "value": [
+          1797688444.556,
+          "0.040674156266154574"
+        ]
+      }
+    ]
+  }
+}

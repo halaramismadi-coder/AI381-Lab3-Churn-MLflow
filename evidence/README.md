@@ -27,3 +27,7 @@ With one ready replica, a [30-second single-user check](recovery.txt) passed bot
 ## Final discovery check
 
 The original snapshots predate the discovery fix. The chart also scraped annotated API pods through its generic kubernetes-pods job. This could inflate aggregate request rates and bucket counts. Use k6 and Envoy for the recorded request totals. The standalone configuration now excludes only churn-api pods in churn-ml from the generic job, retaining the dedicated 15-second scrape.
+
+## Post-deployment verification
+
+[Final checks](final-readiness.json) capture the successful CI and training runs, deployed image, Argo CD status, Metrics Server, Gateway, four Grafana queries and the exact 200 ms bucket. The initial alert was pending. After 40 successful follow-up predictions, Prometheus reported a two-minute p95 of 40.7 ms with no active alerts. This check does not replace the stress results above or establish 30-day compliance.
